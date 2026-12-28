@@ -13,7 +13,7 @@ pipeline {
 
         stage('Lint (Ruff)') {
             steps {
-                bat 'pip install ruff'
+                bat 'python -m pip install ruff'
                 bat 'ruff check .'
             }
         }

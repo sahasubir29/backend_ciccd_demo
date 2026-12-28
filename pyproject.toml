@@ -1,0 +1,23 @@
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+# Ignore Django-generated migration files
+exclude = [
+    "*/migrations/*",
+    "migrations"
+]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F"
+]
+
+ignore = [
+    "E501"
+]
+
+[tool.ruff.lint.per-file-ignores]
+"*/migrations/*.py" = ["E", "F"]
