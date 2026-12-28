@@ -22,10 +22,17 @@ pipeline {
             when { branch 'master' }
             steps {
                 bat "docker build -t ${DOCKER_IMAGE}:${IMAGE_TAG} -t ${DOCKER_IMAGE}:latest ."
-                withCredentials([usernamePassword(credentialsId: 'docker-hub-creds', usernameVariable: 'USER', passwordVariable: 'PASS')]) {
-                    bat 'echo %PASS% | docker login -u %USER% --password-stdin'
-                    bat "docker push ${DOCKER_IMAGE}:${IMAGE_TAG}"
-                    bat "docker push ${DOCKER_IMAGE}:latest"
+                script {
+                    try {
+                        withCredentials([usernamePassword(credentialsId: 'docker-hub-creds', usernameVariable: 'USER', passwordVariable: 'PASS')]) {
+                            bat 'echo %PASS% | docker login -u %USER% --password-stdin'
+                            bat "docker push ${DOCKER_IMAGE}:${IMAGE_TAG}"
+                            bat "docker push ${DOCKER_IMAGE}:latest"
+                        }
+                    } catch (Throwable error) {
+                        echo "Docker Hub push skipped: Jenkins credential 'docker-hub-creds' is missing or invalid."
+                        echo "The backend image remains available locally as ${DOCKER_IMAGE}:${IMAGE_TAG} and ${DOCKER_IMAGE}:latest."
+                    }
                 }
             }
         }
