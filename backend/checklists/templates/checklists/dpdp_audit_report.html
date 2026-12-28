@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DPACOMPASS Compliance Assessment Report</title>
+
+<style>
+:root {
+    --navy: #17345b;
+    --blue: #285da8;
+    --ink: #263449;
+    --muted: #68778b;
+    --line: #d9e1eb;
+    --green: #16734e;
+    --amber: #98620b;
+    --red: #ad3434;
+    --grey: #667386;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #eef1f5;
+    color: var(--ink);
+    font: 9pt/1.45 Arial, Helvetica, sans-serif;
+}
+
+.toolbar {
+    width: 210mm;
+    margin: 14px auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+button {
+    border: 0;
+    border-radius: 5px;
+    padding: 9px 14px;
+    background: var(--navy);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.report {
+    width: 210mm;
+    margin: 0 auto 25px;
+    background: #fff;
+    box-shadow: 0 3px 20px #15243a18;
+}
+
+.page {
+    position: relative;
+    padding: 15mm 16mm;
+    min-height: 270mm;
+    break-after: page;
+    page-break-after: always;
+    overflow: hidden;
+}
+
+.page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+}
+
+.brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--navy);
+    padding-bottom: 10px;
+    margin-bottom: 24px;
+}
+
+.brand-name {
+    font-size: 18pt;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+.brand-sub {
+    font-size: 7pt;
+    color: var(--muted);
+    letter-spacing: .7px;
+}
+
+.product {
+    text-align: right;
+    color: var(--muted);
+    font-size: 8pt;
+}
+
+.product b {
+    display: block;
+    color: var(--navy);
+    font-size: 11pt;
+}
+
+h1 {
+    font-size: 27pt;
+    line-height: 1.15;
+    color: var(--navy);
+    margin: 24px 0 8px;
+}
+
+h2 {
+    font-size: 17pt;
+    color: var(--navy);
+    margin: 0 0 14px;
+}
+
+h3.domain-heading {
+    font-size: 12pt;
+    color: var(--navy);
+    margin: 20px 0 8px;
+    padding: 8px 10px;
+    background: #f1f5fa;
+    border-left: 3px solid var(--blue);
+    break-after: avoid;
+}
+
+.domain-heading span {
+    font-size: 8pt;
+    color: var(--muted);
+    font-weight: normal;
+}
+
+.cover-desc {
+    font-size: 11pt;
+    color: var(--muted);
+    max-width: 145mm;
+}
+
+.details {
+    margin-top: 28px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.detail-row {
+    display: grid;
+    grid-template-columns: 40% 60%;
+    border-bottom: 1px solid var(--line);
+}
+
+.detail-row:last-child { border: 0; }
+
+.detail-row b {
+    background: #f3f6fa;
+    padding: 11px;
+    color: #52647b;
+}
+
+.detail-row span {
+    padding: 11px;
+    color: var(--navy);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.metric {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 13px;
+}
+
+.metric strong {
+    display: block;
+    font-size: 21pt;
+    color: var(--navy);
+}
+
+.metric span {
+    color: var(--muted);
+    font-size: 8pt;
+}
+
+.metric.good strong { color: var(--green); }
+.metric.warn strong { color: var(--amber); }
+.metric.bad strong { color: var(--red); }
+
+.callout {
+    margin-top: 14px;
+    padding: 13px;
+    background: #f5f7fa;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+}
+
+.item {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 10px 11px;
+    margin: 8px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.item-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.item-number {
+    font-size: 7.5pt;
+    color: var(--blue);
+    font-weight: bold;
+}
+
+.question {
+    font-weight: bold;
+    color: #26364b;
+    margin: 4px 0 7px;
+    white-space: pre-line;
+}
+
+.meta {
+    font-size: 8pt;
+    color: #59687b;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.meta b { color: #34445a; }
+
+.status {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 7pt;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.compliant {
+    color: var(--green);
+    background: #e8f6ef;
+}
+
+.partial {
+    color: var(--amber);
+    background: #fff3d9;
+}
+
+.failed,
+.non-compliant {
+    color: var(--red);
+    background: #fdeaea;
+}
+
+.pending,
+.na,
+.not-configured {
+    color: var(--grey);
+    background: #edf1f5;
+}
+
+.not-configured {
+    border: 1px dashed var(--grey);
+}
+
+.review {
+    color: #7a4f00;
+    background: #fff0c7;
+}
+
+.subcheck {
+    margin: 9px 0 0 0;
+    padding: 12px 14px;
+    border: 1px solid #e3e9f1;
+    border-left: 3px solid #b8c7d9;
+    background: #fbfcfe;
+    border-radius: 6px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.subcheck .item-top {
+    align-items: flex-start;
+    margin-bottom: 0;
+}
+
+.subcheck-title {
+    flex: 1;
+    font-weight: 600;
+    color: #26364b;
+    line-height: 1.45;
+}
+
+.subcheck .meta {
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+.intro,
+.note {
+    color: var(--muted);
+    font-size: 8pt;
+    margin: 0 0 12px;
+}
+
+.footer {
+    position: absolute;
+    bottom: 9mm;
+    left: 16mm;
+    right: 16mm;
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    color: #7b8796;
+    font-size: 7pt;
+}
+
+.watermark {
+    position: fixed;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-32deg);
+    font-size: 64pt;
+    font-weight: 800;
+    letter-spacing: 8px;
+    color: rgba(105,119,139,.10);
+    white-space: nowrap;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.page > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Detailed checklist page */
+.page:nth-of-type(3) { overflow: visible; }
+
+.page:nth-of-type(3) .intro {
+    font-size: 10pt;
+    line-height: 1.55;
+}
+
+.page:nth-of-type(3) h2 {
+    font-size: 19pt;
+    margin-bottom: 16px;
+}
+
+.page:nth-of-type(3) h3.domain-heading {
+    font-size: 14pt;
+    line-height: 1.35;
+    margin: 22px 0 10px;
+    padding: 9px 11px;
+}
+
+.page:nth-of-type(3) .domain-heading span { font-size: 10pt; }
+
+.page:nth-of-type(3) .item {
+    padding: 12px 13px;
+    margin: 10px 0;
+}
+
+.page:nth-of-type(3) .item-number { font-size: 9pt; }
+
+.page:nth-of-type(3) .question {
+    font-size: 11pt;
+    line-height: 1.5;
+    margin: 6px 0 9px;
+}
+
+.page:nth-of-type(3) .meta {
+    font-size: 9.5pt;
+    line-height: 1.5;
+    margin-top: 6px;
+}
+
+.page:nth-of-type(3) .status {
+    font-size: 8.5pt;
+    padding: 4px 9px;
+}
+
+@page {
+    size: A4;
+    margin: 12mm;
+}
+
+@media print {
+    .page:nth-of-type(3) { overflow: visible; }
+
+    .page:nth-of-type(3) .item,
+    .subcheck {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    body { background: #fff; }
+    .toolbar { display: none; }
+
+    .report {
+        width: auto;
+        margin: 0;
+        box-shadow: none;
+    }
+
+    .page {
+        padding: 0;
+        min-height: 270mm;
+    }
+
+    .watermark { position: fixed; }
+}
+
+@media (max-width: 850px) {
+    .report,
+    .toolbar { width: 100%; }
+
+    .page { padding: 24px 17px; }
+
+    .summary-grid { grid-template-columns: 1fr; }
+
+    .detail-row { grid-template-columns: 45% 55%; }
+
+    .item-top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="watermark">CONFIDENTIAL</div>
+
+<div class="toolbar">
+    <button onclick="window.print()">Download / Save as PDF</button>
+</div>
+
+<main class="report">
+
+    <!-- COVER PAGE -->
+    <section class="page">
+
+        <div class="brand">
+            <div>
+                <div class="brand-name">C-DAC</div>
+                <div class="brand-sub">
+                    Centre for Development of Advanced Computing
+                </div>
+            </div>
+
+            <div class="product">
+                <b>DPACOMPASS</b>
+                DATA PROTECTION AUDIT REPORT
+            </div>
+        </div>
+
+        <div class="cover-desc">CONFIDENTIAL AUDIT DOCUMENT</div>
+
+        <h1>Data Protection Compliance Assessment Report</h1>
+
+        <p class="cover-desc">
+            Domain-wise assessment of the organisation's responses
+            to the DPACOMPASS compliance checklist.
+        </p>
+
+        <div class="details">
+
+            <div class="detail-row">
+                <b>Audit ID</b>
+                <span>{{ public_audit_id|default:"Not available" }}</span>
+            </div>
+
+            <div class="detail-row">
+                <b>Assessment Date</b>
+                <span>
+                    {% if report_data.audit.assessment_date %}
+                        {{ report_data.audit.assessment_date|date:"d F Y" }}
+                    {% else %}
+                        Not available
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <b>Registration Date</b>
+                <span>
+                    {% if report_data.audit.registration_date %}
+                        {{ report_data.audit.registration_date|date:"d F Y" }}
+                    {% else %}
+                        Not available
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <b>Organisation Name</b>
+                <span>{{ organization_name|default:"Not provided" }}</span>
+            </div>
+
+            <div class="detail-row">
+                <b>URL Provided</b>
+                <span>{{ audited_website_url|default:"Not provided" }}</span>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <span>DPACOMPASS · Data Protection Compliance Assessment</span>
+            <span>Audit ID: {{ public_audit_id|default:"—" }}</span>
+        </div>
+
+    </section>
+
+    <!-- EXECUTIVE SUMMARY -->
+    <section class="page">
+
+        <h2>01 · Executive Summary</h2>
+
+        <div class="summary-grid">
+
+            <div class="metric">
+                <strong>{{ summary.total|default:0 }}</strong>
+                <span>Total published checklist requirements</span>
+            </div>
+
+            <div class="metric good">
+                <strong>{{ responses_recorded|default:0 }}</strong>
+                <span>Checklist assessments recorded</span>
+            </div>
+
+            <div class="metric warn">
+                <strong>{{ responses_pending|default:0 }}</strong>
+                <span>Checklist assessments pending</span>
+            </div>
+
+            <div class="metric good">
+                <strong>{{ summary.compliance|default:0 }}</strong>
+                <span>Compliant</span>
+            </div>
+
+            <div class="metric bad">
+                <strong>{{ summary.non_compliance|default:0 }}</strong>
+                <span>Non-Compliant</span>
+            </div>
+
+            <div class="metric warn">
+                <strong>{{ summary.partial|default:0 }}</strong>
+                <span>Partial-Compliance</span>
+            </div>
+
+        </div>
+
+        <div class="callout">
+            <strong>Overall observation:</strong>
+            {{ overall_observation|default:"No overall observation is available." }}
+        </div>
+
+        <div class="callout">
+            <strong>Status distribution:</strong>
+
+            <div class="meta">Compliant: {{ summary.compliance|default:0 }}</div>
+            <div class="meta">Non-Compliant: {{ summary.non_compliance|default:0 }}</div>
+            <div class="meta">Partial-Compliance: {{ summary.partial|default:0 }}</div>
+            <div class="meta">Review: {{ summary.review|default:0 }}</div>
+            <div class="meta">Not Evaluated: {{ summary.not_evaluated|default:0 }}</div>
+            <div class="meta">Not Applicable: {{ summary.not_applicable|default:0 }}</div>
+            <div class="meta">
+                Checklist items without subchecks:
+                {{ summary.no_subchecks_configured|default:0 }}
+            </div>
+        </div>
+
+        <div class="footer">
+            <span>DPACOMPASS · Executive Summary</span>
+            <span>{{ public_audit_id|default:"—" }}</span>
+        </div>
+
+    </section>
+
+    <!-- DETAILED CHECKLIST ASSESSMENT -->
+    <section class="page">
+
+        <h2>02 · Detailed Checklist Assessment</h2>
+
+        <p class="intro">
+            Published checklist items are grouped by domain. Where
+            subchecks are configured, the checklist status is calculated
+            from the individual subcheck responses. Where no subchecks are
+            configured, the auditor's response is recorded and displayed
+            directly against the checklist.
+        </p>
+
+        {% for domain_name, domain_items in domain_groups.items %}
+
+            <h3 class="domain-heading">
+                Domain {{ domain_name }}
+                <span>({{ domain_items|length }} checklist items)</span>
+            </h3>
+
+            {% for item in domain_items %}
+
+                <article class="item">
+
+                    <div class="item-top">
+                        <div class="item-number">
+                            Checklist {{ item.checklist_no|stringformat:"03d" }}
+                            · {{ item.checklist_code|default:"Code unavailable" }}
+                            · {{ item.level|default:"—" }}
+                        </div>
+
+                        <span class="status {{ item.status_css|default:'pending' }}">
+                            {{ item.compliance_label|default:"Not Evaluated" }}
+                        </span>
+                    </div>
+
+                    <div class="question">
+                        {{ item.question|default:"Question not available." }}
+                    </div>
+
+                    <div class="meta">
+                        <b>DPDP Clause:</b> {{ item.dpdp_clause|default:"—" }}
+                    </div>
+
+                    {% if item.no_subchecks_configured %}
+
+                        <div class="callout">
+                            <strong>Checklist-level assessment</strong>
+                            <p class="note">
+                                No subchecks are configured for this checklist.
+                                The assessment is therefore recorded directly
+                                against the checklist.
+                            </p>
+                        </div>
+
+                        <div class="meta">
+                            <b>Assessment status:</b>
+                            <span class="status {{ item.status_css|default:'pending' }}">
+                                {{ item.compliance_label|default:"Not Evaluated" }}
+                            </span>
+                        </div>
+
+                        {% if item.response_recorded %}
+
+                        {% if item.comment %}
+                            <div class="meta">
+                                {{ item.comment }}
+                            </div>
+                        {% endif %}
+
+                            {% if item.evidence %}
+                                <div class="meta">
+                                    <b>Evidence:</b>
+                                    {% if item.evidence|slice:":4" == "http" %}
+                                        <a href="{{ item.evidence }}" target="_blank" rel="noopener">
+                                            View Evidence
+                                        </a>
+                                    {% else %}
+                                        {{ item.evidence }}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            {% if item.consent_evidence %}
+                                <div class="meta">
+                                    <b>Consent Evidence:</b>
+                                    <ul>
+                                        {% for evidence_item in item.consent_evidence %}
+                                            <li>{{ evidence_item }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            {% endif %}
+
+                            {% if item.updated_at %}
+                                <div class="meta">
+                                    <b>Last Updated:</b>
+                                    {{ item.updated_at|date:"d F Y H:i" }}
+                                </div>
+                            {% endif %}
+
+                            {% if item.remediation_suggestion %}
+                                <div class="meta">
+                                    <b>Suggested Remediation:</b>
+                                    {{ item.remediation_suggestion }}
+                                </div>
+                            {% endif %}
+
+                        {% else %}
+
+                            <div class="callout">
+                                <strong>No checklist-level response recorded</strong>
+                                <p class="note">
+                                    No auditor response has been recorded
+                                    against this checklist yet. Its status is
+                                    shown as Not Evaluated.
+                                </p>
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+
+                        {% for subcheck in item.subchecks %}
+
+                            <div class="subcheck">
+
+                                <div class="item-top">
+                                    <div class="subcheck-title">
+                                        {{ forloop.counter }}.
+                                        {{ subcheck.subcheck_name }}
+                                    </div>
+
+                                    <span class="status {{ subcheck.status_css|default:'pending' }}">
+                                        {{ subcheck.compliance_label|default:"Not Evaluated" }}
+                                    </span>
+                                </div>
+
+                                {% if subcheck.comment %}
+                                    <div class="meta">
+                                        {{ subcheck.comment }}
+                                    </div>
+                                {% endif %}
+
+                                {% if subcheck.evidence %}
+                                    <div class="meta">
+                                        <b>Evidence:</b>
+                                        {{ subcheck.evidence }}
+                                    </div>
+                                {% endif %}
+
+                                {% if subcheck.consent_evidence %}
+                                    <div class="meta">
+                                        <b>Consent Evidence:</b>
+                                        {{ subcheck.consent_evidence }}
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                        {% empty %}
+
+                            <div class="callout">
+                                No subcheck records are available for this item.
+                            </div>
+
+                        {% endfor %}
+
+                        {% if item.remediation_suggestion %}
+                            <div class="meta">
+                                <b>Suggested Remediation:</b>
+                                {{ item.remediation_suggestion }}
+                            </div>
+                        {% endif %}
+
+                    {% endif %}
+
+                </article>
+
+            {% empty %}
+
+                <div class="callout">
+                    No checklist records are available for this domain.
+                </div>
+
+            {% endfor %}
+
+        {% empty %}
+
+            <div class="callout">
+                No published checklist records are available for this audit.
+            </div>
+
+        {% endfor %}
+
+        <div class="footer">
+            <span>DPACOMPASS · Detailed Checklist Assessment</span>
+            <span>{{ public_audit_id|default:"—" }}</span>
+        </div>
+
+    </section>
+
+    <!-- ASSESSMENT NOTES -->
+    <section class="page">
+
+        <h2>03 · Assessment Notes</h2>
+
+        <div class="callout">
+            <strong>Assessment source</strong>
+            <p class="note">
+                This report uses the auditor responses saved for the
+                current audit. Checklists with configured subchecks are
+                assessed from their subcheck responses; checklists without
+                subchecks use their saved checklist-level response.
+            </p>
+        </div>
+
+        <div class="callout">
+            <strong>Interpretation of Not Evaluated</strong>
+            <p class="note">
+                A checklist or subcheck is shown as Not Evaluated when no
+                applicable auditor response has been recorded. For checklists
+                with subchecks, the overall status is calculated from their
+                individual subcheck statuses.
+            </p>
+        </div>
+
+        <div class="callout">
+            <strong>No Subchecks Configured</strong>
+            <p class="note">
+                Checklist items without configured subchecks are assessed
+                directly using their saved checklist-level auditor response.
+                They are included in the total checklist count and compliance
+                calculations. If no response exists, their status is
+                Not Evaluated.
+            </p>
+        </div>
+
+        <div class="callout">
+            <strong>Assessment limitation</strong>
+            <p class="note">
+                Automated assessment results should be reviewed with the
+                corresponding evidence and, where applicable,
+                organisational or internal evidence before making a final
+                compliance determination.
+            </p>
+        </div>
+
+        <div class="footer">
+            <span>DPACOMPASS · Assessment Notes</span>
+            <span>
+                Generated:
+                {% if report_generated_at %}
+                    {{ report_generated_at|date:"d F Y H:i" }}
+                {% else %}
+                    —
+                {% endif %}
+            </span>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

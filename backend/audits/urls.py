@@ -1,0 +1,193 @@
+from django.urls import path
+from .views import (
+    AssignAuditAPIView,
+    AssignedAuditListAPIView,
+    StartAuditView,
+    InProgressAuditsView,
+    SendForReviewAPIView,
+    CompletedAuditsAPIView,
+    ReviewerListAPIView,
+    AssignReviewerAPIView,
+    UnderReviewAuditsAPIView,
+    StartReviewAPIView,
+    OngoingReviewAuditsAPIView,
+    CompleteReviewAPIView,
+    CompletedReviewAuditsAPIView,
+    PendingAuditAssignmentsAPIView,
+    AcceptAuditAssignmentAPIView,
+    RejectAuditAssignmentAPIView,
+    DeclinedAuditAssignmentsAPIView,
+    AcceptedAuditAssignmentsAPIView,
+    AssignedConsentStatusAPIView,
+    DPACOMPASSStartedAuditsAPIView,
+    ConsentAuditStartSyncAPIView,
+    ConsolidatedAuditResultAPIView,
+    MarkAuditCompletedAPIView,
+    CompletedBothAuditsAPIView,
+    AssignedToolExecutionStatusAPIView,
+    ReportGeneratedAuditListAPIView,
+    OwnerAssignedInProgressAuditsAPIView,
+    GenerateSelfCheckIDAPIView
+)
+from .subcheck_views import ConsentSubCheckCompletionCallbackAPIView
+from audits.subcheck_views import (
+    BreachSubCheckCompletionCallbackAPIView,
+)
+urlpatterns = [
+    path(
+        'assign/',
+        AssignAuditAPIView.as_view(),
+        name='assign-audit'
+    ),
+    path(
+    'assigned/',
+    AssignedAuditListAPIView.as_view(),
+    name='assigned-audits'
+    ),
+    path(
+        'start/<int:audit_id>/',
+        StartAuditView.as_view(),
+        name='start_audit'
+    ),
+    path(
+        'inprogress',
+        InProgressAuditsView.as_view(),
+        name='in_progress_audits'
+    ),
+    path(
+    'send_for_review/<int:audit_id>/',
+    SendForReviewAPIView.as_view(),
+    name='send_for_review'
+    ),
+    path(
+    'completed/',
+     CompletedAuditsAPIView.as_view(),
+    name='send_list_completed_audits'
+    ),
+    path(
+    '<int:audit_id>/reviewers/',
+    ReviewerListAPIView.as_view(),
+    name='audit_reviewers'
+    ),
+    path(
+    'assign-reviewer/<int:audit_id>/',
+    AssignReviewerAPIView.as_view(),
+    name='assign_reviewer'
+    ),
+    path(
+    'under-review/',
+    UnderReviewAuditsAPIView.as_view(),
+    name='under_review_audits'
+    ),
+    path(
+    'start-review/<int:audit_id>/',
+    StartReviewAPIView.as_view(),
+    name='start_review'
+    ),
+    path(
+    'ongoing-review/',
+    OngoingReviewAuditsAPIView.as_view(),
+    name='ongoing_review_audits'
+    ),
+    path(
+    'complete-review/<int:audit_id>/',
+    CompleteReviewAPIView.as_view(),
+    name='complete_review'
+    ),
+    path(
+    'completed-reviews/',
+    CompletedReviewAuditsAPIView.as_view(),
+    name='completed_review_audits'
+    ),
+    path(
+    "assignments/pending/",
+    PendingAuditAssignmentsAPIView.as_view(),
+    name="pending-audit-assignments",
+    ),
+    path(
+    "assignments/<int:audit_id>/accept/",
+    AcceptAuditAssignmentAPIView.as_view(),
+    name="accept-audit-assignment",
+    ),
+    path(
+    "assignments/<int:audit_id>/reject/",
+    RejectAuditAssignmentAPIView.as_view(),
+    name="reject-audit-assignment",
+    ),
+    path(
+    "assignments/declined/",
+    DeclinedAuditAssignmentsAPIView.as_view(),
+    name="declined-audit-assignments",
+    ),
+    path(
+    "assignments/accepted/",
+    AcceptedAuditAssignmentsAPIView.as_view(),
+    name="accepted-audit-assignments",
+    ),
+    # -------------------------------------------------------------------------
+    # Compare assigned audits with Consent Management
+    # -------------------------------------------------------------------------
+
+    path(
+        "assigned/consent-status/",
+        AssignedConsentStatusAPIView.as_view(),
+        name="assigned-consent-status",
+    ),
+
+    path(
+    "consent/scanned/",
+    DPACOMPASSStartedAuditsAPIView.as_view(),
+    name="dpacompass-started-audits",
+    ),
+    path(
+    "consent/start-sync/",
+    ConsentAuditStartSyncAPIView.as_view(),
+    name="consent-start-sync",
+),
+path(
+    "result/<str:public_audit_id>/",
+    ConsolidatedAuditResultAPIView.as_view(),
+    name="consolidated-audit-result",
+),
+path(
+    "<str:public_audit_id>/mark-completed/",
+    MarkAuditCompletedAPIView.as_view(),
+    name="mark-audit-completed",
+),
+
+path(
+    "completed-both/",
+    CompletedBothAuditsAPIView.as_view(),
+    name="completed-both-audits",
+),
+path(
+    "assigned/tool-status/",
+    AssignedToolExecutionStatusAPIView.as_view(),
+    name="assigned-tool-execution-status",
+),
+path(
+    "report-generated-audits/",
+    ReportGeneratedAuditListAPIView.as_view(),
+    name="report-generated-audits",
+),
+path(
+    "assigned-progress/",
+    OwnerAssignedInProgressAuditsAPIView.as_view(),
+    name="owner-assigned-in-progress-audits",
+),
+path(
+    "generate-self-check-id/",
+    GenerateSelfCheckIDAPIView.as_view(),
+    name="generate-self-check-id"
+),
+path(
+    "internal/consent-subchecks/completed/",
+    ConsentSubCheckCompletionCallbackAPIView.as_view(),
+    name="consent-subcheck-completion-callback",
+),
+path(
+    "internal/breach-subcheck-completion/",
+    BreachSubCheckCompletionCallbackAPIView.as_view(),
+    name="breach-subcheck-completion",
+),
+]

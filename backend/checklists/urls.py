@@ -1,0 +1,184 @@
+from django.urls import path
+from .views import ChecklistBulkUploadView
+from .views import (
+    ChecklistDomainListCreateView,
+    ChecklistDomainDetailView,
+    ChecklistItemListCreateView,
+    ChecklistItemDetailView,
+    PublishChecklistItemView,
+    DeprecateChecklistItemView,
+    EvidenceListCreateView,
+    EvidenceDetailView,
+    ChecklistEvidenceListCreateView,
+    ChecklistEvidenceDetailView,
+    ApplicationChecklistView,
+    EvidenceScannerMapView,
+    EvidenceWithScannerView,
+    CreateChecklistRequestAPIView,
+    ChecklistBulkUploadView,
+    AIChecklistEvaluationAPIView,
+    AIEvaluationStatusAPIView,
+    ExcelChecklistEvaluationAPIView,
+    DPDPHTMLAuditReportAPIView,
+    FetchSavedAuditReportAPIView,
+    auditor_checklist_responses,
+    ImportConsentChecklistAPIView,
+    ImportBreachChecklistAPIView,
+    PublishAuditReportAPIView,
+    PublishedAuditReportsAPIView,
+    SourceModuleListCreateView,
+    SourceModuleDetailView,
+    SubCheckListCreateView,
+    SubCheckDetailView,
+    )
+
+urlpatterns = [
+    path(
+        "domains/",
+        ChecklistDomainListCreateView.as_view(),
+        name="checklist-domain-list-create",
+    ),
+    path(
+        "domains/<int:pk>/",
+        ChecklistDomainDetailView.as_view(),
+        name="checklist-domain-detail",
+    ),
+    path(
+        "items/",
+        ChecklistItemListCreateView.as_view(),
+        name="checklist-item-list-create",
+    ),
+    path(
+        "items/<int:pk>/",
+        ChecklistItemDetailView.as_view(),
+        name="checklist-item-detail",
+    ),
+    path(
+        "items/<int:pk>/publish/",
+        PublishChecklistItemView.as_view(),
+        name="checklist-item-publish",
+    ),
+    path(
+        "items/<int:pk>/deprecate/",
+        DeprecateChecklistItemView.as_view(),
+        name="checklist-item-deprecate",
+    ),
+    path(
+    "evidence/",
+    EvidenceListCreateView.as_view(),
+    name="evidence-list-create",
+    ),
+    path(
+        "evidence/<int:pk>/",
+        EvidenceDetailView.as_view(),
+        name="evidence-detail",
+    ),
+    path(
+        "mappings/", 
+        ChecklistEvidenceListCreateView.as_view()),
+    path(
+        "mappings/<int:pk>/",
+          ChecklistEvidenceDetailView.as_view()
+    ),
+    path(
+    "application/<int:application_id>/",
+    ApplicationChecklistView.as_view(),
+    name="application-checklists",
+    ),
+     path(
+        "evidence/scanner-map/",
+        EvidenceScannerMapView.as_view(),
+        name="evidence-scanner-map"
+    ),
+path(
+    "scanner-evidence-mappings/",
+    EvidenceWithScannerView.as_view(),
+    name="scanner-evidence-mappings"
+    ),
+
+    #------------------------- DYNAMIC CHECKLIST -----------------
+     path(
+        'checklist-requests/',
+        CreateChecklistRequestAPIView.as_view(),
+        name='create_checklist_request'
+    ),
+    path(
+    "checklist/bulk-upload/",
+    ChecklistBulkUploadView.as_view(),
+    name="checklist-bulk-upload",
+    ),
+    path(
+        "generate_report_ai/<str:public_audit_id>/",
+        AIChecklistEvaluationAPIView.as_view(),
+        name="ai-checklist-evaluate",
+    ),
+    path(
+    "report_status/<str:public_audit_id>/",
+    AIEvaluationStatusAPIView.as_view(),
+    name="ai-evaluation-status",
+    ),
+    path(
+    "generate_report/<str:public_audit_id>/",
+    ExcelChecklistEvaluationAPIView.as_view(),
+    name="excel-checklist-evaluate",
+),
+    path(
+        "html_report/<str:public_audit_id>/",
+        DPDPHTMLAuditReportAPIView.as_view(),
+        name="dpdp-html-audit-report",
+    ),
+    
+path(
+    "saved_report/<str:public_audit_id>/",
+    FetchSavedAuditReportAPIView.as_view(),
+    name="fetch-saved-audit-report",
+),
+path(
+    "auditor-responses/<str:public_audit_id>/",
+    auditor_checklist_responses,
+    name="auditor-checklist-responses",
+),
+path(
+    "fetch-consent-result/<str:public_audit_id>/",
+    ImportConsentChecklistAPIView.as_view(),
+    name="import-consent-checklist",
+),
+path(
+    "fetch-breach-result/<str:public_audit_id>/",
+    ImportBreachChecklistAPIView.as_view(),
+    name="import-breach-checklist",
+),
+path(
+    "audits/<str:public_audit_id>/publish-report/",
+    PublishAuditReportAPIView.as_view(),
+    name="publish-audit-report",
+),
+path(
+    "audits/published-reports/",
+    PublishedAuditReportsAPIView.as_view(),
+    name="published-audit-reports",
+),
+    # SOURCE MODULE APIs
+    path(
+        "source-modules/",
+        SourceModuleListCreateView.as_view(),
+        name="source-module-list-create",
+    ),
+    path(
+        "source-modules/<int:pk>/",
+        SourceModuleDetailView.as_view(),
+        name="source-module-detail",
+    ),
+
+    # SUB-CHECK APIs
+    path(
+        "sub-checks/",
+        SubCheckListCreateView.as_view(),
+        name="sub-check-list-create",
+    ),
+    path(
+        "sub-checks/<int:pk>/",
+        SubCheckDetailView.as_view(),
+        name="sub-check-detail",
+    ),
+]
