@@ -15,7 +15,6 @@ from .views import (
     EvidenceScannerMapView,
     EvidenceWithScannerView,
     CreateChecklistRequestAPIView,
-    ChecklistBulkUploadView,
     AIChecklistEvaluationAPIView,
     AIEvaluationStatusAPIView,
     ExcelChecklistEvaluationAPIView,

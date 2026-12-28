@@ -1,4 +1,9 @@
 
+import uuid
+from datetime import datetime
+from urllib.parse import quote
+
+import requests
 from django.conf import settings
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -12,13 +17,11 @@ from django.db.models import Q
 from users.permissions import IsAdmin
 from users.models import User
 from applications.models import Application
-from scanner.models import ScanJob, ScanFinding
+from scanner.models import ScanJob
 
 from .models import Audit
 from .serializers import AuditSerializer
 from .services import AuditWorkflowError, AuditWorkflowService
-
-import requests
 
 # -----------------------------------------------------------------------------
 # Helpers
@@ -1884,17 +1887,6 @@ class CompletedBothAuditsAPIView(APIView):
             status=status.HTTP_200_OK,
         )
 
-from urllib.parse import quote
-
-import requests
-
-from django.conf import settings
-from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
-from rest_framework.views import APIView
-
-
 class AssignedToolExecutionStatusAPIView(APIView):
     """
     Returns assigned audits along with execution status from:
@@ -2345,14 +2337,6 @@ class OwnerAssignedInProgressAuditsAPIView(APIView):
             },
             status=status.HTTP_200_OK
         )
-
-
-import uuid
-from datetime import datetime
-
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
 
 
 class GenerateSelfCheckIDAPIView(APIView):

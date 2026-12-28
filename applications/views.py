@@ -1,4 +1,3 @@
-from django.shortcuts import get_object_or_404
 
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -8,17 +7,15 @@ from django.db import transaction
 from rest_framework.permissions import AllowAny
 from audits.models import Audit
 from .models import Application
-from audits.models import Audit
-from audits.models import Audit
 from audits.services import (
     AuditWorkflowError,
     AuditWorkflowService,
 )
 from checklists.models import AuditReport
 from users.models import User
-from users.permissions import IsAdmin, IsAuditee
+from users.permissions import IsAdmin
 
-from .models import Application, ApplicationType
+from .models import ApplicationType
 from .serializers import (
     ApplicationSerializer,
     ApplicationTypeSerializer,

@@ -894,7 +894,6 @@ def rule_purpose_disclosure(adapter: EvidenceAdapter) -> Dict[str, Any]:
     result = adapter.step_result("STEP-02") or {}
     positive = 0
     missing = 0
-    observations = []
 
     # First use structured relevance/purpose evidence.
     for path, value in _walk(result):

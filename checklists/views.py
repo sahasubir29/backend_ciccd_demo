@@ -1,43 +1,47 @@
 import csv
+import io
+import json
+import os
+from collections import OrderedDict
+
+import requests
+from django.conf import settings
+from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.db.models import Q, Prefetch
 from django.db.models import IntegerField
 from django.db.models.functions import Cast, Substr
-from audits.models import Audit, AuditorSubCheckResponse
-import io
-from django.conf import settings
-from rest_framework.decorators import api_view
-from django.shortcuts import get_object_or_404, render
-from rest_framework.permissions import AllowAny
-from django.db import transaction
-from django.db.models import Q
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from django.template.loader import render_to_string
 from django.utils import timezone
-from django.shortcuts import render, get_object_or_404
 from openpyxl import load_workbook
-import requests
-from audits.models import Audit
-from applications.models import Application
-from scanner.models import Scanner, ScanJob
-from .services.ai_evaluator import evaluate_checklists
 from rest_framework import status, serializers
-from rest_framework.views import APIView
+from rest_framework.decorators import api_view, parser_classes, permission_classes
+from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
+
+from applications.models import Application
+from audits.models import Audit, AuditorSubCheckResponse
+from scanner.models import Scanner
 from checklists.tasks import run_ai_evaluation
-from rest_framework.decorators import permission_classes
-from rest_framework.decorators import parser_classes
 from users.permissions import IsAdmin
-from rest_framework.parsers import MultiPartParser, FormParser
-import os
 from .models import (
+    AIEvaluationJob,
+    ApplicationType,
+    AuditReport,
+    AuditorChecklistResponse,
     ChecklistDomain,
     ChecklistItem,
+    AutomatedChecklistResult,
     Evidence,
     ChecklistEvidence,
-    ApplicationType,
     SourceModule,
     SubCheck,
 )
-from .services.rule_engine import evaluate_excel_checklist
+from .services.rule_engine import evaluate_all_excel_checklists, evaluate_excel_checklist
 from .serializers import (
     ChecklistDomainSerializer,
     ChecklistItemSerializer,
@@ -48,24 +52,6 @@ from .serializers import (
     SourceModuleSerializer,
     SubCheckSerializer,
 )
-from .models import AIEvaluationJob
-from .models import AuditorChecklistResponse
-from .serializers import AuditorChecklistResponseSerializer
-from django.conf import settings
-from django.db import transaction
-from django.shortcuts import get_object_or_404
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-import requests
-
-from audits.models import Audit
-from checklists.models import (
-    ChecklistItem,
-    AutomatedChecklistResult,
-)
-import json
-from django.core.serializers.json import DjangoJSONEncoder
 #------------------------------------------DYNAMIC CHECKLIST---------------------------
 class CreateChecklistRequestAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -222,13 +208,6 @@ class ChecklistDomainDetailView(APIView):
             status=status.HTTP_200_OK,
         )
     
-
-from django.db import transaction
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
-
 
 class ChecklistItemListCreateView(APIView):
     permission_classes = [IsAuthenticated, IsAdmin]
@@ -2859,7 +2838,7 @@ class AutomatedChecklistEvaluationAPIView(APIView):
         # 4. RUN DETERMINISTIC RULE ENGINE
         # =====================================================
 
-        results = evaluate_all_checklists(
+        results = evaluate_all_excel_checklists(
             checklist_items,
             consolidated_data,
         )
@@ -3187,35 +3166,6 @@ class ExcelChecklistEvaluationAPIView(APIView):
             },
             status=status.HTTP_200_OK,
         )
-
-
-
-
-
-
-import json
-
-from collections import OrderedDict
-
-from django.db import transaction
-from django.http import HttpResponse
-from django.shortcuts import get_object_or_404
-from django.template.loader import render_to_string
-from django.utils import timezone
-from django.core.serializers.json import DjangoJSONEncoder
-
-from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
-
-from applications.models import Application
-from .models import (
-    Audit,
-    AuditReport,
-    AuditorChecklistResponse,
-    ChecklistItem,
-)
-
-
 
 
 class DPDPHTMLAuditReportAPIView(APIView):

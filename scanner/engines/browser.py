@@ -1,6 +1,5 @@
 from playwright.sync_api import sync_playwright
 from urllib.parse import urljoin
-import re
 
 
 def scan_page(url):

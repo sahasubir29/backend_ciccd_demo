@@ -12,11 +12,6 @@ from .views import (
 
 urlpatterns = [
     path(
-    "consent/audits/",
-    ConsentAuditListAPIView.as_view(),
-    name="consent-audits",
-    ),
-    path(
     "data-breach/<int:audit_id>/results/",
     DataBreachScanResultsAPIView.as_view(),
     name="data-breach-scan-results",

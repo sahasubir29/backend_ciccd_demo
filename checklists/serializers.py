@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from .models import (
+    AuditorChecklistResponse,
     ChecklistDomain,
     ChecklistItem,
     Evidence,
@@ -158,11 +159,6 @@ class ChecklistEvidenceSerializer(serializers.ModelSerializer):
     class Meta:
         model = ChecklistEvidence
         fields = "__all__"
-
-
-
-
-from .models import AuditorChecklistResponse
 
 
 class AuditorChecklistResponseSerializer(serializers.ModelSerializer):

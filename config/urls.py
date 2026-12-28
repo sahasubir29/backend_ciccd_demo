@@ -29,5 +29,4 @@ urlpatterns = [
     #path("api/responses/",include("responses.urls")),
     path("api/consent/",include("consent.urls")),
     path("api/dashboard/", include("dashboard.urls")),
-    path("api/dashboard1/", include("dashboard1.urls")),
 ]

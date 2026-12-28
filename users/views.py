@@ -1,16 +1,31 @@
-from django.shortcuts import get_object_or_404
-from django.db.models.functions import Coalesce
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from captcha.models import CaptchaStore
+import logging
+from uuid import UUID
+
 from captcha.helpers import captcha_image_url
-from rest_framework.permissions import IsAuthenticated
+from captcha.models import CaptchaStore
+from django.contrib.auth.hashers import check_password, make_password
+from django.db import transaction
+from django.db.models import Count, F, IntegerField, Q
+from django.db.models.functions import Coalesce
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import status
-from users.permissions import IsAdmin
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
+
 from audits.models import Audit
-from .models import User
-from django.db.models import Count, F, Q ,IntegerField
+from users.permissions import IsAdmin
+
+from .authentication.provider_factory import AuthProviderFactory
+from .email_service import (
+    send_account_approval_email,
+    send_email_verification_otp,
+    send_login_otp,
+)
+from .models import OTP, TemporaryRegistration, User
 from .serializers import (
     RegisterSerializer,
     UserBasicSerializer,
@@ -20,31 +35,9 @@ from .serializers import (
     UserProfileSerializer,
     ChangePasswordSerializer,
 )
-import logging
-from uuid import UUID
-logger = logging.getLogger(__name__)
-from .authentication.provider_factory import (
-    AuthProviderFactory
-)
-from rest_framework.permissions import AllowAny
-import secrets
-from .email_service import send_email_verification_otp
-from django.contrib.auth.hashers import check_password
-from django.db import transaction
-
-from .models import User, OTP
 from .utils import generate_email_otp, hash_otp
-from .email_service import send_login_otp
-from django.utils import timezone
-from django.contrib.auth.hashers import make_password
-from rest_framework.permissions import AllowAny
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from django.core.cache import cache
-from users.models import OTP,TemporaryRegistration
-from users.utils import generate_email_otp
-from users.email_service import send_login_otp,send_account_approval_email
+
+logger = logging.getLogger(__name__)
 # =========================================================
 # REGISTER
 # =========================================================
@@ -130,8 +123,6 @@ class RegisterView(APIView):
 # =========================================================
 # LOGIN
 # =========================================================
-from django.utils import timezone
-from captcha.models import CaptchaStore
 
 class LoginView(APIView):
 
@@ -379,18 +370,6 @@ class UsernameRoleCheckView(APIView):
 # =========================================================
 # REFRESH TOKEN
 # =========================================================
-
-from rest_framework_simplejwt.exceptions import TokenError
-
-
-
-from rest_framework import status
-from rest_framework.permissions import AllowAny
-from rest_framework.response import Response
-from rest_framework.views import APIView
-from rest_framework_simplejwt.exceptions import TokenError
-from rest_framework_simplejwt.tokens import RefreshToken
-
 
 class RefreshTokenView(APIView):
     authentication_classes = []

@@ -19,7 +19,6 @@ from scanner.tasks import (
 from audits.models import Audit
 
 
-import time
 
 
 DATA_BREACH_SCANNERS = [
@@ -30,65 +29,7 @@ DATA_BREACH_SCANNERS = [
     "privacy_policy_check",
 ]
 
-
-
-class ConsentAuditListAPIView(APIView):
-    authentication_classes = []
-    permission_classes = [AllowAny]
-
-    def get(self, request):
-        audits = (
-            Audit.objects
-            .filter(status=Audit.Status.ASSIGNED)
-            .select_related(
-                "application",
-                "application__type",
-                "auditor",
-            )
-            .order_by("-created_at")
-        )
-
-        pending = []
-
-        for audit in audits:
-            application = audit.application
-
-            if not application:
-                continue
-
-            if not application.type:
-                continue
-
-            if application.type.name.lower() != "web application":
-                continue
-
-            if not application.url:
-                continue
-
-            pending.append({
-                "audit_id": audit.id,
-                "application_id": application.id,
-                "application_name": application.name,
-                "application_type": application.type.name,
-                "auditor_name": (
-                    audit.auditor.username
-                    if audit.auditor
-                    else None
-                ),
-                "url": application.url,
-                "audit_status": audit.status,
-                "created_at": audit.created_at,
-            })
-
-        return Response(
-            {
-                "status": "success",
-                "pending": pending,
-                "running": [],
-                "scanned": [],
-            },
-            status=status.HTTP_200_OK,
-        )
+CONSENT_SCANNERS = ["consent_check"]
 class DataBreachScanResultsAPIView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
