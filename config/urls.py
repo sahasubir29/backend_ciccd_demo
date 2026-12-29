@@ -16,6 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from users.views import health_check
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -29,4 +30,5 @@ urlpatterns = [
     #path("api/responses/",include("responses.urls")),
     path("api/consent/",include("consent.urls")),
     path("api/dashboard/", include("dashboard.urls")),
+    path('health/', health_check),
 ]

@@ -7,6 +7,7 @@ from django.contrib.auth.hashers import check_password, make_password
 from django.db import transaction
 from django.db.models import Count, F, IntegerField, Q
 from django.db.models.functions import Coalesce
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import status
@@ -38,6 +39,15 @@ from .serializers import (
 from .utils import generate_email_otp, hash_otp
 
 logger = logging.getLogger(__name__)
+
+
+def health_check(request):
+    return JsonResponse({
+        "status": "healthy",
+        "application": "django-backend"
+    }, status=200)
+
+
 # =========================================================
 # REGISTER
 # =========================================================
