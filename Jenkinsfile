@@ -17,7 +17,7 @@ pipeline {
                 bat 'ruff check .'
             }
         }
-
+        
         stage('Test Ubuntu SSH Connection') {
             steps {
                 withCredentials([
@@ -28,14 +28,18 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        echo Checking Jenkins execution account...
+                        echo Jenkins execution account:
                         whoami
 
-                        echo Restricting SSH private key permissions...
-                        icacls "%SSH_KEY%" /inheritance:r
-                        icacls "%SSH_KEY%" /grant:r "%USERDOMAIN%\\%USERNAME%:R"
+                        echo Fixing private key permissions...
 
-                        echo Testing Ubuntu SSH connection...
+                        icacls "%SSH_KEY%" /inheritance:r
+                        icacls "%SSH_KEY%" /grant:r "*S-1-5-18:(R)"
+
+                        echo Checking private key permissions...
+                        icacls "%SSH_KEY%"
+
+                        echo Testing Ubuntu SSH...
 
                         ssh -i "%SSH_KEY%" ^
                             -o BatchMode=yes ^
