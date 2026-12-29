@@ -28,6 +28,15 @@ pipeline {
                     )
                 ]) {
                     bat '''
+                        echo Checking Jenkins execution account...
+                        whoami
+
+                        echo Restricting SSH private key permissions...
+                        icacls "%SSH_KEY%" /inheritance:r
+                        icacls "%SSH_KEY%" /grant:r "%USERDOMAIN%\\%USERNAME%:R"
+
+                        echo Testing Ubuntu SSH connection...
+
                         ssh -i "%SSH_KEY%" ^
                             -o BatchMode=yes ^
                             -o StrictHostKeyChecking=accept-new ^
