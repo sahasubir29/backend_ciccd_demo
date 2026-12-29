@@ -96,19 +96,7 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        @echo off
-
-                        icacls "%SSH_KEY%" /inheritance:r
-                        icacls "%SSH_KEY%" /grant:r "*S-1-5-18:(R)"
-
-                        ssh -i "%SSH_KEY%" ^
-                            -o BatchMode=yes ^
-                            -o StrictHostKeyChecking=accept-new ^
-                            %SSH_USER%@%UBUNTU_HOST% ^
-                            "bash -s -- %IMAGE_TAG%" ^
-                            < scripts/deploy-ubuntu.sh
-
-                        if errorlevel 1 exit /b 1
+                        ssh -i "%SSH_KEY%" -o StrictHostKeyChecking=no %SSH_USER%@YOUR_SERVER "bash -c 'set -e; docker login -u sahasubir29; docker pull sahasubir29/demo-backend:%BUILD_NUMBER%; docker stop django-backend || true; docker rm django-backend || true; docker run -d --name django-backend --network app-network -p 8000:8000 sahasubir29/demo-backend:%BUILD_NUMBER%'"
                     '''
                 }
             }
