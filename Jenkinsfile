@@ -3,7 +3,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = "subir/demo-backend"
+        DOCKER_IMAGE = "sahasubir29/demo-backend"
         IMAGE_TAG = "${BUILD_NUMBER}"
         UBUNTU_HOST = "172.19.190.88"
     }
