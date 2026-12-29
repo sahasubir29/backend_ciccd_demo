@@ -18,6 +18,26 @@ pipeline {
             }
         }
 
+        stage('Test Ubuntu SSH Connection') {
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(
+                        credentialsId: 'linux-server-ssh',
+                        keyFileVariable: 'SSH_KEY',
+                        usernameVariable: 'SSH_USER'
+                    )
+                ]) {
+                    bat '''
+                        ssh -i "%SSH_KEY%" ^
+                            -o BatchMode=yes ^
+                            -o StrictHostKeyChecking=accept-new ^
+                            %SSH_USER%@172.19.190.88 ^
+                            "whoami && hostname && docker ps"
+                    '''
+                }
+            }
+        }
+
         stage('Build & Push Image') {
             when { branch 'master' }
             steps {
