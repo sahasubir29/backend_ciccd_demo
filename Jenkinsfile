@@ -96,7 +96,7 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        ssh -i "%SSH_KEY%" -o StrictHostKeyChecking=no %SSH_USER%@YOUR_SERVER "bash -c 'set -e; docker login -u sahasubir29; docker pull sahasubir29/demo-backend:%BUILD_NUMBER%; docker stop django-backend || true; docker rm django-backend || true; docker run -d --name django-backend --network app-network -p 8000:8000 sahasubir29/demo-backend:%BUILD_NUMBER%'"
+                        ssh -i "%SSH_KEY%" -o StrictHostKeyChecking=no %SSH_USER%@%UBUNTU_HOST% "bash -c 'set -e; docker login -u sahasubir29; docker pull sahasubir29/demo-backend:%BUILD_NUMBER%; docker stop django-backend || true; docker rm django-backend || true; docker run -d --name django-backend --network app-network -p 8000:8000 sahasubir29/demo-backend:%BUILD_NUMBER%'"
                     '''
                 }
             }
