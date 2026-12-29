@@ -50,12 +50,12 @@ DEBUG = env_bool("DJANGO_DEBUG", False)
 ALLOWED_HOSTS = env_list(
     "DJANGO_ALLOWED_HOSTS",
     "localhost,127.0.0.1",
-    "http://localhost:8085",
     
 )
 
 CORS_ALLOW_ALL_ORIGINS = env_bool(
     "CORS_ALLOW_ALL_ORIGINS",
+    "http://localhost:8085",
     False,
 )
 
