@@ -64,35 +64,20 @@ pipeline {
         }
 
         stage('Push Docker Image') {
-            when {
-                branch 'master'
-            }
             steps {
                 withCredentials([
                     usernamePassword(
-                        credentialsId: 'docker-hub-creds',
+                        credentialsId: 'dockerhub-credentials',
                         usernameVariable: 'DOCKER_USER',
                         passwordVariable: 'DOCKER_PASS'
                     )
                 ]) {
                     bat '''
-                        @echo off
+                        echo %DOCKER_PASS%| docker login -u %DOCKER_USER% --password-stdin
 
-                        echo %DOCKER_PASS% | docker login ^
-                            -u %DOCKER_USER% ^
-                            --password-stdin
+                        docker push sahasubir29/demo-backend:%BUILD_NUMBER%
 
-                        if errorlevel 1 exit /b 1
-
-                        docker push %DOCKER_IMAGE%:%IMAGE_TAG%
-
-                        if errorlevel 1 exit /b 1
-
-                        docker push %DOCKER_IMAGE%:latest
-
-                        if errorlevel 1 exit /b 1
-
-                        docker logout
+                        docker push sahasubir29/demo-backend:latest
                     '''
                 }
             }
