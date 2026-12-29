@@ -106,7 +106,7 @@ pipeline {
                             -o StrictHostKeyChecking=accept-new ^
                             %SSH_USER%@%UBUNTU_HOST% ^
                             "bash -s -- %DOCKER_IMAGE% %BUILD_NUMBER%" ^
-                            < deploy-ubuntu.sh
+                            < scripts\deploy-ubuntu.sh
 
                         if errorlevel 1 exit /b 1
                     '''
