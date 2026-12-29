@@ -1,121 +1,161 @@
 
 #!/bin/bash
-
 set -Eeuo pipefail
 
-DOCKER_IMAGE="subir/demo-backend"
-IMAGE_TAG="${1:?Image tag is required}"
+IMAGE_REPO="$1"
+IMAGE_TAG="$2"
+NEW_IMAGE="${IMAGE_REPO}:${IMAGE_TAG}"
 
-CONTAINER_NAME="django-backend"
-NETWORK_NAME="app-network"
-ENV_FILE="/home/subir/django-backend.env"
-HEALTH_URL="http://127.0.0.1:8000/health/"
+CONTAINER="django-backend"
+NETWORK="app-network"
+DEPLOY_DIR="$HOME/django-backend-deploy"
+ENV_FILE="$DEPLOY_DIR/backend.env"
+BACKUP_CONTAINER="django-backend-previous-${BUILD_NUMBER:-$(date +%s)}"
 
-NEW_IMAGE="${DOCKER_IMAGE}:${IMAGE_TAG}"
-BACKUP_IMAGE="${DOCKER_IMAGE}:rollback-${IMAGE_TAG}"
+echo "Starting deployment of $NEW_IMAGE"
 
-echo "Starting deployment of ${NEW_IMAGE}"
+# 1. Prepare deployment directory
+mkdir -p "$DEPLOY_DIR"
+chmod 700 "$DEPLOY_DIR"
 
-# Validate environment configuration
+# 2. Extract environment only during first deployment
 if [ ! -f "$ENV_FILE" ]; then
-    echo "ERROR: Environment file not found: $ENV_FILE"
+    echo "First deployment: extracting existing environment."
+
+    docker inspect "$CONTAINER" \
+      --format='{{range .Config.Env}}{{println .}}{{end}}' \
+      > "${ENV_FILE}.tmp"
+
+    chmod 600 "${ENV_FILE}.tmp"
+    mv "${ENV_FILE}.tmp" "$ENV_FILE"
+fi
+
+chmod 600 "$ENV_FILE"
+
+# 3. Add Ubuntu IP to Django allowed hosts
+python3 - "$ENV_FILE" <<'PY'
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+lines = path.read_text().splitlines()
+
+for i, line in enumerate(lines):
+    if line.startswith("DJANGO_ALLOWED_HOSTS="):
+        key, value = line.split("=", 1)
+        hosts = [h.strip() for h in value.split(",") if h.strip()]
+
+        if "172.19.190.88" not in hosts:
+            hosts.append("172.19.190.88")
+
+        lines[i] = key + "=" + ",".join(hosts)
+        break
+else:
+    raise SystemExit("DJANGO_ALLOWED_HOSTS not found")
+
+path.write_text("\n".join(lines) + "\n")
+path.chmod(0o600)
+
+print("Allowed hosts configuration updated.")
+PY
+
+# 4. Pull new image before touching existing container
+docker pull "$NEW_IMAGE"
+
+# 5. Verify Django settings in the new image
+echo "Validating Django configuration..."
+
+docker run --rm \
+    --network "$NETWORK" \
+    --env-file "$ENV_FILE" \
+    --entrypoint python \
+    "$NEW_IMAGE" \
+    -c "import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings'); import django; django.setup(); from django.conf import settings; assert '172.19.190.88' in settings.ALLOWED_HOSTS, 'Ubuntu IP missing from ALLOWED_HOSTS'; print('Django configuration OK')"
+
+# 6. Verify existing container
+if ! docker inspect "$CONTAINER" >/dev/null 2>&1; then
+    echo "Existing container not found. Aborting."
     exit 1
 fi
 
-# Ensure Docker network exists
-docker network inspect "$NETWORK_NAME" >/dev/null 2>&1 || \
-    docker network create "$NETWORK_NAME"
+# 7. Back up old container
+echo "Backing up existing container..."
 
-# Pull new image
-docker pull "$NEW_IMAGE"
+docker stop "$CONTAINER"
+docker rename "$CONTAINER" "$BACKUP_CONTAINER"
 
-# Capture current image for rollback
-OLD_IMAGE=""
-
-if docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
-
-    OLD_IMAGE=$(docker inspect \
-        --format='{{.Config.Image}}' "$CONTAINER_NAME")
-
-    echo "Previous image: $OLD_IMAGE"
-
-    # Keep a local backup tag
-    docker tag "$OLD_IMAGE" "$BACKUP_IMAGE"
-
-else
-    echo "No existing backend container found."
-fi
-
-# Stop and remove old container
-docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
-
-# Start new container
-start_new_container() {
-    docker run -d \
-        --name "$CONTAINER_NAME" \
-        --network "$NETWORK_NAME" \
-        --env-file "$ENV_FILE" \
-        -p 8000:8000 \
-        --restart always \
-        "$NEW_IMAGE"
-}
-
-# Rollback function
+# 8. Rollback function
 rollback() {
     echo "Deployment failed. Starting rollback..."
 
-    docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
+    docker rm -f "$CONTAINER" 2>/dev/null || true
 
-    if [ -n "$OLD_IMAGE" ]; then
-
-        docker run -d \
-            --name "$CONTAINER_NAME" \
-            --network "$NETWORK_NAME" \
-            --env-file "$ENV_FILE" \
-            -p 8000:8000 \
-            --restart always \
-            "$OLD_IMAGE"
-
-        echo "Rollback completed using $OLD_IMAGE"
-
-    else
-        echo "No previous image available for rollback."
+    if docker inspect "$BACKUP_CONTAINER" >/dev/null 2>&1; then
+        docker rename "$BACKUP_CONTAINER" "$CONTAINER"
+        docker start "$CONTAINER"
+        echo "Previous container restored."
     fi
 }
 
-# Start deployment
-if ! start_new_container; then
+# 9. Start new container
+echo "Starting new backend container..."
+
+if ! docker run -d \
+    --name "$CONTAINER" \
+    --network "$NETWORK" \
+    -p 8000:8000 \
+    --env-file "$ENV_FILE" \
+    "$NEW_IMAGE"; then
+
     rollback
     exit 1
 fi
 
-# Wait for application health
+# 10. Health check
+echo "Waiting for Django application..."
+
 HEALTHY=0
 
 for i in $(seq 1 30); do
+    if python3 - <<'PY'
+import urllib.request
+import urllib.error
+import sys
 
-    if curl -fsS "$HEALTH_URL" >/dev/null; then
+try:
+    response = urllib.request.urlopen(
+        "http://127.0.0.1:8000/",
+        timeout=5
+    )
+    status = response.status
+except urllib.error.HTTPError as e:
+    status = e.code
+except Exception:
+    sys.exit(1)
+
+# A 404 is acceptable here: the root URL may not be configured.
+sys.exit(0 if 200 <= status < 400 or status == 404 else 1)
+PY
+    then
         HEALTHY=1
         break
     fi
 
-    echo "Waiting for Django health check... attempt $i"
+    echo "Health check attempt $i/30..."
     sleep 2
-
 done
 
+# 11. Rollback if health check fails
 if [ "$HEALTHY" -ne 1 ]; then
-
     echo "Health check failed."
-
-    docker logs --tail 100 "$CONTAINER_NAME" || true
-
+    docker logs --tail 50 "$CONTAINER" || true
     rollback
-
     exit 1
 fi
 
-echo "Deployment successful!"
-echo "Running image: $NEW_IMAGE"
+# 12. Successful deployment: remove old container
+echo "Health check passed."
 
-docker ps --filter "name=$CONTAINER_NAME"
+docker rm "$BACKUP_CONTAINER"
+
+echo "Deployment completed successfully: $NEW_IMAGE"

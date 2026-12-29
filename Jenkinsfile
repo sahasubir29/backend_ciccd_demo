@@ -105,7 +105,8 @@ pipeline {
                             -o BatchMode=yes ^
                             -o StrictHostKeyChecking=accept-new ^
                             %SSH_USER%@%UBUNTU_HOST% ^
-                            "whoami && hostname && docker ps"
+                            "bash -s -- %DOCKER_IMAGE% %BUILD_NUMBER%" ^
+                            < deploy-ubuntu.sh
 
                         if errorlevel 1 exit /b 1
                     '''
