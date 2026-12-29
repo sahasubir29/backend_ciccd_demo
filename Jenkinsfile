@@ -97,18 +97,34 @@ pipeline {
                 ]) {
                     bat '''
                         @echo off
+                        setlocal
+
+                        if not exist scripts\\deploy-ubuntu.sh (
+                            echo ERROR: scripts\\deploy-ubuntu.sh not found.
+                            exit /b 1
+                        )
 
                         icacls "%SSH_KEY%" /inheritance:r
+                        if errorlevel 1 exit /b 1
+
                         icacls "%SSH_KEY%" /grant:r "*S-1-5-18:(R)"
+                        if errorlevel 1 exit /b 1
+
+                        echo Starting Ubuntu deployment...
 
                         ssh -i "%SSH_KEY%" ^
                             -o BatchMode=yes ^
                             -o StrictHostKeyChecking=accept-new ^
                             %SSH_USER%@%UBUNTU_HOST% ^
                             "bash -s -- %DOCKER_IMAGE% %BUILD_NUMBER%" ^
-                            < scripts\deploy-ubuntu.sh
+                            < scripts\\deploy-ubuntu.sh
 
-                        if errorlevel 1 exit /b 1
+                        if errorlevel 1 (
+                            echo ERROR: Deployment failed.
+                            exit /b 1
+                        )
+
+                        echo Deployment script completed.
                     '''
                 }
             }
