@@ -84,25 +84,17 @@ pipeline {
                             exit /b 1
                         )
 
-                        echo Pushing versioned image...
+                        echo Docker Hub login successful.
 
                         docker push %DOCKER_IMAGE%:%BUILD_NUMBER%
 
-                        if errorlevel 1 (
-                            echo ERROR: Versioned image push failed.
-                            exit /b 1
-                        )
-
-                        echo Pushing latest image...
+                        if errorlevel 1 exit /b 1
 
                         docker push %DOCKER_IMAGE%:latest
 
-                        if errorlevel 1 (
-                            echo ERROR: Latest image push failed.
-                            exit /b 1
-                        )
+                        if errorlevel 1 exit /b 1
 
-                        echo Both Docker images pushed successfully.
+                        echo Both images pushed successfully.
                     '''
                 }
             }
