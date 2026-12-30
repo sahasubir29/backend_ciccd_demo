@@ -141,52 +141,52 @@ pipeline {
 
 
 
-        // stage('Push Docker Image') {
-        //     steps {
-        //         withCredentials([
-        //             usernamePassword(
-        //                 credentialsId: 'docker-hub-creds',
-        //                 usernameVariable: 'DOCKER_USER',
-        //                 passwordVariable: 'DOCKER_PASS'
-        //             )
-        //         ]) {
-        //             bat '''
-        //                 @echo off
+        stage('Push Docker Image') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'docker-hub-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
+                    bat '''
+                        @echo off
 
-        //                 echo Logging in to Docker Hub...
+                        echo Logging in to Docker Hub...
 
-        //                 echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
+                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
 
-        //                 if errorlevel 1 (
-        //                     echo ERROR: Docker Hub login failed.
-        //                     exit /b 1
-        //                 )
+                        if errorlevel 1 (
+                            echo ERROR: Docker Hub login failed.
+                            exit /b 1
+                        )
 
-        //                 echo Docker Hub login successful.
+                        echo Docker Hub login successful.
 
-        //                 docker push %DOCKER_IMAGE%:%BUILD_NUMBER%
+                        docker push %DOCKER_IMAGE%:%BUILD_NUMBER%
 
-        //                 if errorlevel 1 (
-        //                     echo ERROR: Versioned image push failed.
-        //                     docker logout
-        //                     exit /b 1
-        //                 )
+                        if errorlevel 1 (
+                            echo ERROR: Versioned image push failed.
+                            docker logout
+                            exit /b 1
+                        )
 
-        //                 docker push %DOCKER_IMAGE%:latest
+                        docker push %DOCKER_IMAGE%:latest
 
-        //                 if errorlevel 1 (
-        //                     echo ERROR: Latest image push failed.
-        //                     docker logout
-        //                     exit /b 1
-        //                 )
+                        if errorlevel 1 (
+                            echo ERROR: Latest image push failed.
+                            docker logout
+                            exit /b 1
+                        )
 
-        //                 echo Both images pushed successfully.
+                        echo Both images pushed successfully.
 
-        //                 docker logout
-        //             '''
-        //         }
-        //     }
-        // }
+                        docker logout
+                    '''
+                }
+            }
+        }
 
 
         stage('Deploy to Ubuntu') {
