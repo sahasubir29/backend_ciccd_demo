@@ -63,6 +63,36 @@ pipeline {
             }
         }
 
+
+        stage('Diagnose Docker Credentials') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'docker-hub-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
+                    bat '''
+                        @echo off
+
+                        if "%DOCKER_USER%"=="sahasubir29" (
+                            echo Username mapping: CORRECT
+                        ) else (
+                            echo Username mapping: INCORRECT
+                        )
+
+                        if defined DOCKER_PASS (
+                            echo Password mapping: PRESENT
+                        ) else (
+                            echo Password mapping: MISSING
+                        )
+                    '''
+                }
+            }
+        }
+
+
         stage('Push Docker Image') {
             steps {
                 withCredentials([
