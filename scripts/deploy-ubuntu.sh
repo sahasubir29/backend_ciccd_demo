@@ -12,13 +12,16 @@ DEPLOY_DIR="$HOME/django-backend-deploy"
 ENV_FILE="$DEPLOY_DIR/backend.env"
 BACKUP_CONTAINER="django-backend-previous-${BUILD_NUMBER:-$(date +%s)}"
 
+BACKUP_CREATED=0
+NEW_CONTAINER_STARTED=0
+
 echo "Starting deployment of $NEW_IMAGE"
 
 # 1. Prepare deployment directory
 mkdir -p "$DEPLOY_DIR"
 chmod 700 "$DEPLOY_DIR"
 
-# 2. Extract environment only during first deployment
+# 2. Extract environment during first deployment
 if [ ! -f "$ENV_FILE" ]; then
     echo "First deployment: extracting existing environment."
 
@@ -59,18 +62,20 @@ path.chmod(0o600)
 print("Allowed hosts configuration updated.")
 PY
 
-# 4. Pull new image before touching existing container
+# 4. Pull new image
 docker pull "$NEW_IMAGE"
 
-# 5. Verify Django settings in the new image
-echo "Validating Django configuration..."
+# 5. Validate Python and Django inside the new image
+echo "Validating Django configuration inside Docker image..."
 
 docker run --rm \
     --network "$NETWORK" \
     --env-file "$ENV_FILE" \
-    --entrypoint python \
+    --entrypoint /opt/venv/bin/python \
     "$NEW_IMAGE" \
-    -c "import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings'); import django; django.setup(); from django.conf import settings; assert '172.19.190.88' in settings.ALLOWED_HOSTS, 'Ubuntu IP missing from ALLOWED_HOSTS'; print('Django configuration OK')"
+    -c "import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings'); import django; django.setup(); from django.conf import settings; assert '172.19.190.88' in settings.ALLOWED_HOSTS, 'Ubuntu IP missing from ALLOWED_HOSTS'; print('Django configuration OK:', django.get_version())"
+
+echo "Django validation passed."
 
 # 6. Verify existing container
 if ! docker inspect "$CONTAINER" >/dev/null 2>&1; then
@@ -78,35 +83,40 @@ if ! docker inspect "$CONTAINER" >/dev/null 2>&1; then
     exit 1
 fi
 
-# 7. Back up old container
-echo "Backing up existing container..."
-
-docker stop "$CONTAINER"
-docker rename "$CONTAINER" "$BACKUP_CONTAINER"
-
-# 8. Rollback function
+# 7. Rollback function
 rollback() {
     echo "Deployment failed. Starting rollback..."
 
     docker rm -f "$CONTAINER" 2>/dev/null || true
 
-    if docker inspect "$BACKUP_CONTAINER" >/dev/null 2>&1; then
+    if [ "$BACKUP_CREATED" -eq 1 ] &&
+       docker inspect "$BACKUP_CONTAINER" >/dev/null 2>&1; then
+
         docker rename "$BACKUP_CONTAINER" "$CONTAINER"
         docker start "$CONTAINER"
         echo "Previous container restored."
     fi
 }
 
+# 8. Back up existing container
+echo "Backing up existing container..."
+
+docker stop "$CONTAINER"
+docker rename "$CONTAINER" "$BACKUP_CONTAINER"
+BACKUP_CREATED=1
+
 # 9. Start new container
 echo "Starting new backend container..."
 
-if ! docker run -d \
+if docker run -d \
     --name "$CONTAINER" \
     --network "$NETWORK" \
     -p 8000:8000 \
     --env-file "$ENV_FILE" \
     "$NEW_IMAGE"; then
 
+    NEW_CONTAINER_STARTED=1
+else
     rollback
     exit 1
 fi
@@ -133,7 +143,6 @@ except urllib.error.HTTPError as e:
 except Exception:
     sys.exit(1)
 
-# A 404 is acceptable here: the root URL may not be configured.
 sys.exit(0 if 200 <= status < 400 or status == 404 else 1)
 PY
     then
@@ -153,9 +162,10 @@ if [ "$HEALTHY" -ne 1 ]; then
     exit 1
 fi
 
-# 12. Successful deployment: remove old container
+# 12. Successful deployment
 echo "Health check passed."
 
 docker rm "$BACKUP_CONTAINER"
+BACKUP_CREATED=0
 
 echo "Deployment completed successfully: $NEW_IMAGE"
