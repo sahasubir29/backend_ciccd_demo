@@ -73,11 +73,36 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        echo %DOCKER_PASS%| docker login -u %DOCKER_USER% --password-stdin
+                        @echo off
 
-                        docker push sahasubir29/demo-backend:%BUILD_NUMBER%
+                        echo Logging in to Docker Hub...
 
-                        docker push sahasubir29/demo-backend:latest
+                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
+
+                        if errorlevel 1 (
+                            echo ERROR: Docker Hub login failed.
+                            exit /b 1
+                        )
+
+                        echo Pushing versioned image...
+
+                        docker push %DOCKER_IMAGE%:%BUILD_NUMBER%
+
+                        if errorlevel 1 (
+                            echo ERROR: Versioned image push failed.
+                            exit /b 1
+                        )
+
+                        echo Pushing latest image...
+
+                        docker push %DOCKER_IMAGE%:latest
+
+                        if errorlevel 1 (
+                            echo ERROR: Latest image push failed.
+                            exit /b 1
+                        )
+
+                        echo Both Docker images pushed successfully.
                     '''
                 }
             }
