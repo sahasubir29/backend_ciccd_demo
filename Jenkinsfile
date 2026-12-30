@@ -93,7 +93,7 @@ pipeline {
         }
 
 
-        stage('Push Docker Image') {
+        stage('Check Docker Credential Format') {
             steps {
                 withCredentials([
                     usernamePassword(
@@ -104,41 +104,89 @@ pipeline {
                 ]) {
                     bat '''
                         @echo off
+                        powershell -NoProfile -Command "$p = $env:DOCKER_PASS; Write-Output ('Token length: ' + $p.Length); Write-Output ('Leading/trailing whitespace: ' + ($p -ne $p.Trim()))"
+                    '''
+                }
+            }
+        }
 
-                        echo Logging in to Docker Hub...
 
-                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
+        stage('Test Docker Hub Authentication') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'docker-hub-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
+                    bat '''
+                        @echo off
+                        echo Testing Docker Hub authentication...
+
+                        powershell -NoProfile -Command "$env:DOCKER_PASS | docker login -u $env:DOCKER_USER --password-stdin"
 
                         if errorlevel 1 (
-                            echo ERROR: Docker Hub login failed.
+                            echo Docker authentication failed.
                             exit /b 1
                         )
 
-                        echo Docker Hub login successful.
-
-                        docker push %DOCKER_IMAGE%:%BUILD_NUMBER%
-
-                        if errorlevel 1 (
-                            echo ERROR: Versioned image push failed.
-                            docker logout
-                            exit /b 1
-                        )
-
-                        docker push %DOCKER_IMAGE%:latest
-
-                        if errorlevel 1 (
-                            echo ERROR: Latest image push failed.
-                            docker logout
-                            exit /b 1
-                        )
-
-                        echo Both images pushed successfully.
+                        echo Docker authentication successful.
 
                         docker logout
                     '''
                 }
             }
         }
+
+
+
+        // stage('Push Docker Image') {
+        //     steps {
+        //         withCredentials([
+        //             usernamePassword(
+        //                 credentialsId: 'docker-hub-creds',
+        //                 usernameVariable: 'DOCKER_USER',
+        //                 passwordVariable: 'DOCKER_PASS'
+        //             )
+        //         ]) {
+        //             bat '''
+        //                 @echo off
+
+        //                 echo Logging in to Docker Hub...
+
+        //                 echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
+
+        //                 if errorlevel 1 (
+        //                     echo ERROR: Docker Hub login failed.
+        //                     exit /b 1
+        //                 )
+
+        //                 echo Docker Hub login successful.
+
+        //                 docker push %DOCKER_IMAGE%:%BUILD_NUMBER%
+
+        //                 if errorlevel 1 (
+        //                     echo ERROR: Versioned image push failed.
+        //                     docker logout
+        //                     exit /b 1
+        //                 )
+
+        //                 docker push %DOCKER_IMAGE%:latest
+
+        //                 if errorlevel 1 (
+        //                     echo ERROR: Latest image push failed.
+        //                     docker logout
+        //                     exit /b 1
+        //                 )
+
+        //                 echo Both images pushed successfully.
+
+        //                 docker logout
+        //             '''
+        //         }
+        //     }
+        // }
 
 
         stage('Deploy to Ubuntu') {
