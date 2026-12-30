@@ -55,7 +55,6 @@ ALLOWED_HOSTS = env_list(
 
 CORS_ALLOW_ALL_ORIGINS = env_bool(
     "CORS_ALLOW_ALL_ORIGINS",
-    "http://localhost:8085",
     False,
 )
 
