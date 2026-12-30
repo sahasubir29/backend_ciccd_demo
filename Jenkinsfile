@@ -88,17 +88,28 @@ pipeline {
 
                         docker push %DOCKER_IMAGE%:%BUILD_NUMBER%
 
-                        if errorlevel 1 exit /b 1
+                        if errorlevel 1 (
+                            echo ERROR: Versioned image push failed.
+                            docker logout
+                            exit /b 1
+                        )
 
                         docker push %DOCKER_IMAGE%:latest
 
-                        if errorlevel 1 exit /b 1
+                        if errorlevel 1 (
+                            echo ERROR: Latest image push failed.
+                            docker logout
+                            exit /b 1
+                        )
 
                         echo Both images pushed successfully.
+
+                        docker logout
                     '''
                 }
             }
         }
+
 
         stage('Deploy to Ubuntu') {
             when {
