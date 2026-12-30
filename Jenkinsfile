@@ -143,47 +143,19 @@ pipeline {
 
         stage('Push Docker Image') {
             steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'docker-hub-creds',
-                        usernameVariable: 'DOCKER_USER',
-                        passwordVariable: 'DOCKER_PASS'
-                    )
-                ]) {
+                withCredentials([usernamePassword(
+                    credentialsId: env.DOCKER_CREDENTIALS_ID,
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
                     bat '''
                         @echo off
-
-                        echo Logging in to Docker Hub...
-
-                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
-
-                        if errorlevel 1 (
-                            echo ERROR: Docker Hub login failed.
-                            exit /b 1
-                        )
-
-                        echo Docker Hub login successful.
-
-                        docker push %DOCKER_IMAGE%:%BUILD_NUMBER%
-
-                        if errorlevel 1 (
-                            echo ERROR: Versioned image push failed.
-                            docker logout
-                            exit /b 1
-                        )
-
-                        docker push %DOCKER_IMAGE%:latest
-
-                        if errorlevel 1 (
-                            echo ERROR: Latest image push failed.
-                            docker logout
-                            exit /b 1
-                        )
-
-                        echo Both images pushed successfully.
-
-                        docker logout
+                        echo %DOCKER_PASS%| docker login -u %DOCKER_USER% --password-stdin
+                        if errorlevel 1 exit /b 1
                     '''
+                    bat "docker push ${env.DOCKER_IMAGE}:${env.IMAGE_TAG}"
+                    bat "docker push ${env.DOCKER_IMAGE}:latest"
+                    bat 'docker logout'
                 }
             }
         }
