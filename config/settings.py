@@ -332,7 +332,7 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [CHANNEL_REDIS_URL],
+            "hosts": ["redis://redis-server:6379/0"],
         },
     },
 }
